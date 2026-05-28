@@ -42,3 +42,19 @@ for k in range(100):
     # update (gradient descent)
     W.data += -50 * W.grad
 
+# finally, sample from the 'neural net' model
+for i in range(5):
+    out = []
+    ix = 0
+    while True:
+        xenc = F.one_hot(torch.tensor([ix]), num_classes=27).float()
+        logits = xenc @ W # predict log-counts
+        counts = logits.exp() # counts, equivalent to N
+        p = counts / counts.sum(1, keepdims=True) # probabilities for next character
+
+        ix = torch.multinomial(p, num_samples=1, replacement=True, generator=g).item()
+        out.append(itos[ix])
+        if ix == 0:
+            break
+    print(''.join(out))
+
